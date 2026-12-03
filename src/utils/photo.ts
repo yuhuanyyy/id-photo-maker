@@ -23,10 +23,18 @@ export const DEFAULT_TRANSFORM: PhotoTransform = {
   rotation: 0,
 };
 
+/** Keeps the photo's own backdrop: the original image is drawn, no cutout. */
+export const KEEP_ORIGINAL_BG_ID = "original";
+
 export const BACKGROUNDS = [
   { id: "blue", name: "\u6d45\u84dd\u8272", color: "#c2ddf3" },
   { id: "white", name: "\u767d\u8272", color: "#ffffff" },
   { id: "gray", name: "\u6d45\u7070\u8272", color: "#e9ebee" },
+  {
+    id: KEEP_ORIGINAL_BG_ID,
+    name: "\u539f\u56fe\u80cc\u666f",
+    color: "#ffffff",
+  },
 ] as const;
 
 export function loadImage(src: string): Promise<HTMLImageElement> {

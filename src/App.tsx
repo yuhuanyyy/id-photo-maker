@@ -41,6 +41,7 @@ import {
 import {
   BACKGROUNDS,
   DEFAULT_TRANSFORM,
+  KEEP_ORIGINAL_BG_ID,
   PHOTO_HEIGHT,
   PHOTO_WIDTH,
   QUALITY_RULE,
@@ -558,6 +559,10 @@ function AppContent() {
     [],
   );
   const reset = () => setTransform({ ...DEFAULT_TRANSFORM });
+  const keepOriginalBackground = background.id === KEEP_ORIGINAL_BG_ID;
+  const displaySource =
+    keepOriginalBackground || showOriginal ? original : cutout;
+  const exportSource = keepOriginalBackground ? original : cutout;
 
   useEffect(() => {
     let active = true;
@@ -595,7 +600,7 @@ function AppContent() {
   }, [history]);
 
   useEffect(() => {
-    if (dialog !== "export" || !cutout) return;
+    if (dialog !== "export" || !exportSource) return;
     let active = true;
     setCompressing(true);
     setExportBlob(null);
@@ -605,7 +610,7 @@ function AppContent() {
         const canvas = document.createElement("canvas");
         canvas.width = PHOTO_WIDTH;
         canvas.height = PHOTO_HEIGHT;
-        drawPhoto(canvas, cutout, background.color, transform);
+        drawPhoto(canvas, exportSource, background.color, transform);
         const blob = await compressJpeg(canvas);
         if (active) setExportBlob(blob);
       } catch {
@@ -618,7 +623,7 @@ function AppContent() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [dialog, cutout, background.color, transform, notify]);
+  }, [dialog, exportSource, background.color, transform, notify]);
 
   async function uploadPhoto(file: File | undefined) {
     if (!file || processing) return;
@@ -929,7 +934,7 @@ function AppContent() {
                       </div>
                       <PhotoCanvas
                         empty={sampleFailed}
-                        source={showOriginal ? original : cutout}
+                        source={displaySource}
                         background={background.color}
                         transform={transform}
                         setTransform={setTransform}
@@ -1054,11 +1059,15 @@ function AppContent() {
                         key={option.id}
                         className={`background-option ${background.id === option.id ? "selected" : ""}`}
                         aria-pressed={background.id === option.id}
-                        aria-label={`使用${option.name}背景`}
+                        aria-label={
+                          option.id === KEEP_ORIGINAL_BG_ID
+                            ? "使用照片自带背景"
+                            : `使用${option.name}背景`
+                        }
                         onClick={() => setBackground(option)}
                       >
                         <span
-                          className="color-swatch"
+                          className={`color-swatch${option.id === KEEP_ORIGINAL_BG_ID ? " is-original" : ""}`}
                           style={{ backgroundColor: option.color }}
                         >
                           {background.id === option.id && (
@@ -1080,6 +1089,12 @@ function AppContent() {
                       </button>
                     ))}
                   </div>
+                  {keepOriginalBackground && (
+                    <p className="background-fallback-note">
+                      <Info size={11} />
+                      不做抠图换底，直接使用照片自带的背景。
+                    </p>
+                  )}
                   {!hasCutout && (
                     <p className="background-fallback-note">
                       <Info size={11} />
@@ -1326,7 +1341,7 @@ function AppContent() {
               <div className="modal-photo-wrapper">
                 <PhotoCanvas
                   empty={sampleFailed}
-                  source={cutout}
+                  source={displaySource}
                   background={background.color}
                   transform={transform}
                   setTransform={setTransform}
@@ -1380,10 +1395,14 @@ function AppContent() {
                   <dt>背景颜色</dt>
                   <dd>
                     <span
-                      className="tiny-swatch"
+                      className={`tiny-swatch${keepOriginalBackground ? " is-original" : ""}`}
                       style={{ backgroundColor: background.color }}
                     />
-                    {hasCutout ? background.name : "原图背景"}
+                    {keepOriginalBackground
+                      ? "原图背景（照片自带）"
+                      : hasCutout
+                        ? background.name
+                        : "原图背景"}
                   </dd>
                 </div>
                 <div>

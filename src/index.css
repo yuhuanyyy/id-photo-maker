@@ -957,8 +957,9 @@ p {
   flex-shrink: 0;
 }
 .background-options {
-  display: flex;
-  gap: 11px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 11px;
   margin-top: 14px;
 }
 .background-option {
@@ -980,6 +981,27 @@ p {
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
+}
+.color-swatch.is-original {
+  background-image: linear-gradient(
+    155deg,
+    #dbe7ef 0%,
+    #d2ded8 46%,
+    #e8e2d5 100%
+  );
+}
+.color-swatch.is-original::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.28) 34%,
+    rgba(255, 255, 255, 0) 66%
+  );
+  pointer-events: none;
 }
 .background-option:hover .color-swatch {
   border-color: #94b5a4;
@@ -1524,6 +1546,9 @@ input[type="range"]:focus-visible {
   border: 1px solid #dae2db;
   border-radius: 2px;
   margin: 0 1px 0 0;
+}
+.spec-list dd .tiny-swatch.is-original {
+  background-image: linear-gradient(155deg, #dbe7ef 0%, #d2ded8 50%, #e8e2d5 100%);
 }
 .spec-list .actual-file-size {
   color: var(--green);
